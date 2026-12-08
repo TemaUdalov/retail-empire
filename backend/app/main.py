@@ -1,9 +1,12 @@
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
@@ -25,8 +28,16 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Retail Empire", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Retail Empire", version="1.0.0", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.include_router(router)
+app.mount("/assets/swagger", StaticFiles(directory=Path(__file__).parent/"static"/"swagger"),name="swagger")
+
+
+@app.get("/docs",include_in_schema=False)
+def swagger():
+    return get_swagger_ui_html(openapi_url="/openapi.json",title="Retail Empire · API",
+        swagger_js_url="/assets/swagger/swagger-ui-bundle.js",swagger_css_url="/assets/swagger/swagger-ui.css",
+        swagger_favicon_url="/assets/swagger/market.svg",swagger_ui_parameters={"validatorUrl":None})
 
 
 @app.exception_handler(BusinessError)
