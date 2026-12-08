@@ -28,16 +28,27 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Retail Empire", version="1.0.0", lifespan=lifespan, docs_url=None, redoc_url=None)
+app = FastAPI(
+    title="Retail Empire", version="1.0.0", lifespan=lifespan, docs_url=None, redoc_url=None
+)
 app.include_router(router)
-app.mount("/assets/swagger", StaticFiles(directory=Path(__file__).parent/"static"/"swagger"),name="swagger")
+app.mount(
+    "/assets/swagger",
+    StaticFiles(directory=Path(__file__).parent / "static" / "swagger"),
+    name="swagger",
+)
 
 
-@app.get("/docs",include_in_schema=False)
+@app.get("/docs", include_in_schema=False)
 def swagger():
-    return get_swagger_ui_html(openapi_url="/openapi.json",title="Retail Empire · API",
-        swagger_js_url="/assets/swagger/swagger-ui-bundle.js",swagger_css_url="/assets/swagger/swagger-ui.css",
-        swagger_favicon_url="/assets/swagger/market.svg",swagger_ui_parameters={"validatorUrl":None})
+    return get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title="Retail Empire · API",
+        swagger_js_url="/assets/swagger/swagger-ui-bundle.js",
+        swagger_css_url="/assets/swagger/swagger-ui.css",
+        swagger_favicon_url="/assets/swagger/market.svg",
+        swagger_ui_parameters={"validatorUrl": None},
+    )
 
 
 @app.exception_handler(BusinessError)
